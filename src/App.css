@@ -1,22 +1,71 @@
 
-.about-content {
-  max-width: 900px;
-  margin: auto;
-  text-align: justify;
-  line-height: 1.8;
-  font-size: 18px;
+/* Home Page Header */
+
+.home-header {
+  background-color: #777777;
+  color: white;
+  text-align: center;
+  padding: 35px 15px 50px;
 }
 
-.about-image {
-  width: 220px;
-  height: 220px;
-  object-fit: cover;
-  float: left;
-  margin: 0 25px 15px 0;
-}
-
-.navbar .nav-link.active {
-  color: white !important;
+.home-header h1 {
+  font-size: 70px;
   font-weight: bold;
-  border-bottom: 2px solid white;
+  margin-bottom: 30px;
+}
+
+.album-button {
+  font-size: 22px;
+  padding: 12px 25px;
+  border: 2px solid #56ccf2;
+  color: white;
+}
+
+/* Tours Section */
+
+.tour-container {
+  max-width: 850px;
+  margin: auto;
+}
+
+.tour-row {
+  border-bottom: 1px solid #333;
+  font-size: 14px;
+}
+
+.tour-row strong {
+  font-size: 16px;
+}
+
+.ticket-button {
+  background-color: #56ccf2;
+  border: none;
+  color: white;
+  font-weight: bold;
+}
+
+.ticket-button:hover {
+  background-color: #269abc;
+  color: white;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 576px) {
+  .home-header h1 {
+    font-size: 45px;
+  }
+
+  .tour-row {
+    font-size: 10px;
+  }
+
+  .tour-row strong {
+    font-size: 12px;
+  }
+
+  .ticket-button {
+    font-size: 9px;
+    padding: 5px;
+  }
 }
