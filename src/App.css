@@ -1,3 +1,4 @@
+
 body {
   margin: 0;
   background-color: #f8f9fa;
@@ -20,6 +21,10 @@ body {
   height: 300px;
   object-fit: contain;
   padding: 15px;
+}
+
+.cart-image {
+  object-fit: contain;
 }
 
 footer {
