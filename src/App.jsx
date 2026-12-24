@@ -1,13 +1,14 @@
 
 import React from "react";
 
-import { Routes, Route } from "react-router-dom";
+import { Switch, Route } from "react-router-dom";
 
 import Header from "./components/Header";
 import Home from "./components/Home";
 import ProductList from "./components/ProductList";
 import Cart from "./components/Cart";
 import About from "./components/About";
+import ContactUs from "./components/ContactUs";
 import Footer from "./components/Footer";
 import FetchData from "./FetchData";
 
@@ -21,19 +22,20 @@ function App() {
 
       <Header />
 
-      <Routes>
+      <Switch>
+        <Route path="/" exact component={Home} />
 
-        <Route path="/" element={<Home />} />
+        <Route path="/store" component={ProductList} />
 
-        <Route path="/store" element={<ProductList />} />
+        <Route path="/about" component={About} />
 
-        <Route path="/about" element={<About />} />
+        <Route path="/contact-us" component={ContactUs} />
 
-        <Route path="/cart" element={<Cart />} />
-
-      </Routes>
+        <Route path="/cart" component={Cart} />
+      </Switch>
 
       <Footer />
+
       <FetchData />
 
     </CartProvider>

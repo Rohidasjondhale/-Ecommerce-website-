@@ -1,4 +1,3 @@
-
 import React, { useContext } from "react";
 
 import {
@@ -51,6 +50,17 @@ function Header() {
             >
               About
             </Nav.Link>
+
+            <NavLink to="/contact-us">
+              Contact Us
+</NavLink>
+
+            <Nav.Link
+              as={NavLink}
+              to="/contact-us"
+            >
+              Contact Us
+            </Nav.Link> 
 
             <Nav.Link
               as={NavLink}
