@@ -7,10 +7,15 @@ import React, {
   useRef
 } from "react";
 
+import supabase from "./supabase";
+
 function FetchData() {
   const [isLoading, setIsLoading] = useState(false);
   const [movies, setMovies] = useState([]);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [isAdding, setIsAdding] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
 
   // Form state
   const [newMovie, setNewMovie] = useState({
@@ -21,38 +26,34 @@ function FetchData() {
 
   const retryTimeoutRef = useRef(null);
   const cancelRetryRef = useRef(false);
-  const controllerRef = useRef(null);
 
-  // Fetch movies and retry if API fails
+  // Fetch movies from Supabase
   const fetchMovies = useCallback(function () {
     cancelRetryRef.current = false;
     setIsLoading(true);
     setError("");
+    setSuccess("");
 
     async function getMovies() {
       if (cancelRetryRef.current) {
         return;
       }
 
-      controllerRef.current = new AbortController();
-
       try {
-        const response = await fetch(
-          "https://swapi.info/api/films",
-          { signal: controllerRef.current.signal }
-        );
+        const { data, error } = await supabase
+          .from("movies")
+          .select("*")
+          .order("created_at", { ascending: false });
 
-        if (!response.ok) {
-          throw new Error("Failed to fetch movies");
+        if (error) {
+          throw error;
         }
-
-        const data = await response.json();
 
         if (cancelRetryRef.current) {
           return;
         }
 
-        setMovies(data);
+        setMovies(data || []);
         setError("");
         setIsLoading(false);
 
@@ -61,7 +62,7 @@ function FetchData() {
           return;
         }
 
-        setError("Something went wrong....Retrying");
+        setError("Something went wrong. Retrying in 5 seconds...");
 
         retryTimeoutRef.current = setTimeout(function () {
           getMovies();
@@ -78,25 +79,17 @@ function FetchData() {
 
     clearTimeout(retryTimeoutRef.current);
 
-    if (controllerRef.current) {
-      controllerRef.current.abort();
-    }
-
     setIsLoading(false);
     setError("Retry cancelled.");
   }, []);
 
-  // Automatically fetch movies when page loads
+  // Fetch movies automatically when page loads
   useEffect(function () {
     fetchMovies();
 
     return function () {
       cancelRetryRef.current = true;
       clearTimeout(retryTimeoutRef.current);
-
-      if (controllerRef.current) {
-        controllerRef.current.abort();
-      }
     };
   }, [fetchMovies]);
 
@@ -113,36 +106,103 @@ function FetchData() {
     });
   }, []);
 
-  // Add new movie
-  const handleSubmit = useCallback(function (event) {
+  // Add movie to Supabase
+  const handleSubmit = useCallback(async function (event) {
     event.preventDefault();
 
-    const NewMovieObj = {
+    setIsAdding(true);
+    setError("");
+    setSuccess("");
+
+    const newMovieObj = {
       title: newMovie.title,
       opening_crawl: newMovie.opening_crawl,
       release_date: newMovie.release_date
     };
 
-    console.log(NewMovieObj);
+    try {
+      const { error } = await supabase
+        .from("movies")
+        .insert([newMovieObj]);
 
-    setNewMovie({
-      title: "",
-      opening_crawl: "",
-      release_date: ""
-    });
-  }, [newMovie]);
+      if (error) {
+        throw error;
+      }
+
+      setNewMovie({
+        title: "",
+        opening_crawl: "",
+        release_date: ""
+      });
+
+      setSuccess("Movie added successfully!");
+
+      fetchMovies();
+
+    } catch (error) {
+      setError("Unable to add movie: " + error.message);
+    }
+
+    setIsAdding(false);
+  }, [newMovie, fetchMovies]);
+
+  // Delete movie from Supabase
+  const handleDelete = useCallback(async function (movieId) {
+    setDeletingId(movieId);
+    setError("");
+    setSuccess("");
+
+    try {
+      const { error } = await supabase
+        .from("movies")
+        .delete()
+        .eq("id", movieId);
+
+      if (error) {
+        throw error;
+      }
+
+      setMovies(function (previousMovies) {
+        return previousMovies.filter(function (movie) {
+          return movie.id !== movieId;
+        });
+      });
+
+      setSuccess("Movie deleted successfully!");
+
+    } catch (error) {
+      setError("Unable to delete movie: " + error.message);
+    }
+
+    setDeletingId(null);
+  }, []);
 
   // Memoize movie list
   const movieElements = useMemo(function () {
-    return movies.map(function (movie, index) {
+    return movies.map(function (movie) {
       return (
-        <div className="card p-3 mb-2" key={movie.episode_id || index}>
+        <div className="card p-3 mb-3" key={movie.id}>
           <h5>{movie.title}</h5>
-          <p>Release Date: {movie.release_date}</p>
+
+          <p>{movie.opening_crawl}</p>
+
+          <p>
+            Release Date: {movie.release_date}
+          </p>
+
+          <button
+            className="btn btn-danger"
+            onClick={function () {
+              handleDelete(movie.id);
+            }}
+            disabled={deletingId === movie.id}
+          >
+            {deletingId === movie.id ? "Deleting..." : "Delete Movie"}
+          </button>
         </div>
       );
     });
-  }, [movies]);
+  }, [movies, handleDelete, deletingId]);
 
   return (
     <div className="container mt-4 text-center">
@@ -189,12 +249,21 @@ function FetchData() {
             />
           </div>
 
-          <button type="submit" className="btn btn-success">
-            Add Movie
+          <button
+            type="submit"
+            className="btn btn-success"
+            disabled={isAdding}
+          >
+            {isAdding ? "Adding Movie..." : "Add Movie"}
           </button>
 
         </form>
       </div>
+
+      {/* Success Message */}
+      {success && (
+        <p className="text-success mt-3">{success}</p>
+      )}
 
       {/* Loading */}
       {isLoading && (
@@ -224,6 +293,11 @@ function FetchData() {
         <div className="mt-4">
           {movieElements}
         </div>
+      )}
+
+      {/* No Movies */}
+      {!isLoading && movies.length === 0 && !error && (
+        <p className="mt-4">No movies found. Add your first movie!</p>
       )}
 
       {/* Fetch Again Button */}
