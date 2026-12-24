@@ -9,6 +9,7 @@ import ProductList from "./components/ProductList";
 import Cart from "./components/Cart";
 import About from "./components/About";
 import Footer from "./components/Footer";
+import FetchData from "./FetchData";
 
 import { CartProvider } from "./context/CartContext";
 
@@ -33,6 +34,7 @@ function App() {
       </Routes>
 
       <Footer />
+      <FetchData />
 
     </CartProvider>
   );
