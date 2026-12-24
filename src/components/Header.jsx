@@ -8,9 +8,11 @@ import {
   Button
 } from "react-bootstrap";
 
+import { NavLink } from "react-router-dom";
+
 import CartContext from "../context/CartContext";
 
-function Header(props) {
+function Header() {
 
   const cartCtx = useContext(CartContext);
 
@@ -18,7 +20,9 @@ function Header(props) {
     <Navbar bg="dark" variant="dark" expand="lg">
       <Container>
 
-        <Navbar.Brand href="#">The Generics</Navbar.Brand>
+        <Navbar.Brand as={NavLink} to="/">
+          The Generics
+        </Navbar.Brand>
 
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
 
@@ -26,17 +30,34 @@ function Header(props) {
 
           <Nav className="ms-auto align-items-center">
 
-            <Nav.Link href="#">Home</Nav.Link>
-            <Nav.Link href="#">Store</Nav.Link>
-            <Nav.Link href="#">About</Nav.Link>
+            <Nav.Link
+              as={NavLink}
+              to="/"
+              end
+            >
+              Home
+            </Nav.Link>
 
-            <Button
-              variant="outline-info"
-              className="ms-3"
-              onClick={props.onCartClick}
+            <Nav.Link
+              as={NavLink}
+              to="/store"
+            >
+              Store
+            </Nav.Link>
+
+            <Nav.Link
+              as={NavLink}
+              to="/about"
+            >
+              About
+            </Nav.Link>
+
+            <Nav.Link
+              as={NavLink}
+              to="/cart"
             >
               🛒 Cart ({cartCtx.totalItems})
-            </Button>
+            </Nav.Link>
 
           </Nav>
 

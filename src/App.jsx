@@ -1,9 +1,12 @@
 
-import React, { useState } from "react";
+import React from "react";
+
+import { Routes, Route } from "react-router-dom";
 
 import Header from "./components/Header";
 import ProductList from "./components/ProductList";
 import Cart from "./components/Cart";
+import About from "./components/About";
 import Footer from "./components/Footer";
 
 import { CartProvider } from "./context/CartContext";
@@ -11,23 +14,26 @@ import { CartProvider } from "./context/CartContext";
 import "./App.css";
 
 function App() {
-  const [showCart, setShowCart] = useState(false);
-
-  function handleCartClick() {
-    setShowCart(!showCart);
-  }
 
   return (
     <CartProvider>
-      <Header onCartClick={handleCartClick} />
 
-      {showCart ? (
-        <Cart />
-      ) : (
-        <ProductList />
-      )}
+      <Header />
+
+      <Routes>
+
+        <Route path="/" element={<ProductList />} />
+
+        <Route path="/store" element={<ProductList />} />
+
+        <Route path="/about" element={<About />} />
+
+        <Route path="/cart" element={<Cart />} />
+
+      </Routes>
 
       <Footer />
+
     </CartProvider>
   );
 }
