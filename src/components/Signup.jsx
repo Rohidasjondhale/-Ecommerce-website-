@@ -1,5 +1,6 @@
 
 import React, { useState } from "react";
+
 import {
   Container,
   Card,
@@ -8,6 +9,8 @@ import {
   Alert,
   Spinner
 } from "react-bootstrap";
+
+import { Link } from "react-router-dom";
 
 import firebaseApiKey from "../firebase";
 
@@ -51,9 +54,7 @@ function Signup() {
         throw new Error(data.error.message);
       }
 
-      setSuccess("Account created successfully!");
-
-      console.log("Signup successful:", data);
+      setSuccess("Account created successfully! You can now login.");
 
       setEmail("");
       setPassword("");
@@ -66,65 +67,85 @@ function Signup() {
   }
 
   return (
-    <Container className="my-5">
-      <Card className="p-4 mx-auto" style={{ maxWidth: "450px" }}>
-        <h2 className="text-center mb-4">Sign Up</h2>
+    <div className="auth-page">
+      <Container>
+        <Card className="auth-card">
+          <div className="auth-heading">
+            <h2>Create Your Account</h2>
+            <p>Join The Generics and start shopping.</p>
+          </div>
 
-        <Form onSubmit={handleSubmit}>
-          <Form.Group className="mb-3">
-            <Form.Label>Email Address</Form.Label>
-            <Form.Control
-              type="email"
-              placeholder="Enter email"
-              value={email}
-              onChange={function(event) {
-                setEmail(event.target.value);
-              }}
-              required
-            />
-          </Form.Group>
+          <Form onSubmit={handleSubmit}>
+            <Form.Group className="mb-3">
+              <Form.Label>Email Address</Form.Label>
+              <Form.Control
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={function(event) {
+                  setEmail(event.target.value);
+                }}
+                required
+              />
+            </Form.Group>
 
-          <Form.Group className="mb-3">
-            <Form.Label>Password</Form.Label>
-            <Form.Control
-              type="password"
-              placeholder="Enter password"
-              value={password}
-              onChange={function(event) {
-                setPassword(event.target.value);
-              }}
-              minLength={6}
-              required
-            />
-          </Form.Group>
+            <Form.Group className="mb-4">
+              <Form.Label>Password</Form.Label>
+              <Form.Control
+                type="password"
+                placeholder="Create a password"
+                value={password}
+                onChange={function(event) {
+                  setPassword(event.target.value);
+                }}
+                minLength={6}
+                required
+              />
+              <Form.Text className="text-muted">
+                Password must contain at least 6 characters.
+              </Form.Text>
+            </Form.Group>
 
-          <Button
-            type="submit"
-            className="w-100"
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <>
-                <Spinner size="sm" animation="border" className="me-2" />
-                Signing Up...
-              </>
-            ) : "Sign Up"}
-          </Button>
+            <Button
+              type="submit"
+              className="auth-button w-100"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <Spinner size="sm" animation="border" className="me-2" />
+                  Creating Account...
+                </>
+              ) : "Create Account"}
+            </Button>
 
-          {error && (
-            <Alert variant="danger" className="mt-3">
-              {error}
-            </Alert>
-          )}
+            {error && (
+              <Alert variant="danger" className="mt-3">
+                {error}
+              </Alert>
+            )}
 
-          {success && (
-            <Alert variant="success" className="mt-3">
-              {success}
-            </Alert>
-          )}
-        </Form>
-      </Card>
-    </Container>
+            {success && (
+              <Alert variant="success" className="mt-3">
+                {success}
+              </Alert>
+            )}
+          </Form>
+
+          <div className="auth-divider">
+            <span>Already have an account?</span>
+          </div>
+
+          <Link to="/login" className="create-user-button">
+            Login
+          </Link>
+
+          <p className="auth-bottom-text">
+            Your account information is securely managed by Firebase.
+          </p>
+        </Card>
+      </Container>
+    </div>
   );
 }
 

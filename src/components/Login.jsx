@@ -10,11 +10,14 @@ import {
   Spinner
 } from "react-bootstrap";
 
+import { Link, useHistory } from "react-router-dom";
+
 import firebaseApiKey from "../firebase";
 import CartContext from "../context/CartContext";
 
 function Login() {
   const cartCtx = useContext(CartContext);
+  const history = useHistory();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -55,13 +58,14 @@ function Login() {
         throw new Error(data.error.message);
       }
 
-      // Store token in Context and Local Storage
+      // Save token in Context and Local Storage
       cartCtx.setToken(data.idToken);
-
-      console.log("Firebase Token:", data.idToken);
 
       setSuccess("Login successful!");
       setPassword("");
+
+      // Redirect to main dashboard
+      history.push("/");
 
     } catch (error) {
       setError("Authentication failed: " + error.message);
@@ -71,64 +75,81 @@ function Login() {
   }
 
   return (
-    <Container className="my-5">
-      <Card className="p-4 mx-auto" style={{ maxWidth: "450px" }}>
-        <h2 className="text-center mb-4">Login</h2>
+    <div className="auth-page">
+      <Container>
+        <Card className="auth-card">
+          <div className="auth-heading">
+            <h2>Welcome Back!</h2>
+            <p>Login to continue shopping with The Generics.</p>
+          </div>
 
-        <Form onSubmit={handleSubmit}>
-          <Form.Group className="mb-3">
-            <Form.Label>Email Address</Form.Label>
-            <Form.Control
-              type="email"
-              placeholder="Enter email"
-              value={email}
-              onChange={function(event) {
-                setEmail(event.target.value);
-              }}
-              required
-            />
-          </Form.Group>
+          <Form onSubmit={handleSubmit}>
+            <Form.Group className="mb-3">
+              <Form.Label>Email Address</Form.Label>
+              <Form.Control
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={function(event) {
+                  setEmail(event.target.value);
+                }}
+                required
+              />
+            </Form.Group>
 
-          <Form.Group className="mb-3">
-            <Form.Label>Password</Form.Label>
-            <Form.Control
-              type="password"
-              placeholder="Enter password"
-              value={password}
-              onChange={function(event) {
-                setPassword(event.target.value);
-              }}
-              required
-            />
-          </Form.Group>
+            <Form.Group className="mb-4">
+              <Form.Label>Password</Form.Label>
+              <Form.Control
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={function(event) {
+                  setPassword(event.target.value);
+                }}
+                required
+              />
+            </Form.Group>
 
-          <Button
-            type="submit"
-            className="w-100"
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <>
-                <Spinner size="sm" animation="border" className="me-2" />
-                Logging In...
-              </>
-            ) : "Login"}
-          </Button>
+            <Button
+              type="submit"
+              className="auth-button w-100"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <Spinner size="sm" animation="border" className="me-2" />
+                  Logging In...
+                </>
+              ) : "Login"}
+            </Button>
 
-          {error && (
-            <Alert variant="danger" className="mt-3">
-              {error}
-            </Alert>
-          )}
+            {error && (
+              <Alert variant="danger" className="mt-3">
+                {error}
+              </Alert>
+            )}
 
-          {success && (
-            <Alert variant="success" className="mt-3">
-              {success}
-            </Alert>
-          )}
-        </Form>
-      </Card>
-    </Container>
+            {success && (
+              <Alert variant="success" className="mt-3">
+                {success}
+              </Alert>
+            )}
+          </Form>
+
+          <div className="auth-divider">
+            <span>Don't have an account?</span>
+          </div>
+
+          <Link to="/signup" className="create-user-button">
+            Create New User
+          </Link>
+
+          <p className="auth-bottom-text">
+            By continuing, you agree to our Terms and Privacy Policy.
+          </p>
+        </Card>
+      </Container>
+    </div>
   );
 }
 
