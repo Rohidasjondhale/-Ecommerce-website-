@@ -14,18 +14,25 @@ const CartContext = createContext({
 export function CartProvider(props) {
   const [cartItems, setCartItems] = useState([]);
 
+  // Load token from Local Storage when the app starts
   const [token, setTokenState] = useState(function () {
     return localStorage.getItem("token");
   });
 
+  // Save or remove token
   function setToken(newToken) {
-    localStorage.setItem("token", newToken);
+    if (newToken) {
+      localStorage.setItem("token", newToken);
+    } else {
+      localStorage.removeItem("token");
+    }
+
     setTokenState(newToken);
   }
 
+  // Logout function
   function logout() {
-    localStorage.removeItem("token");
-    setTokenState(null);
+    setToken(null);
   }
 
   function addItem(product) {
