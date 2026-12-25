@@ -37,10 +37,11 @@ function App() {
         <Route path="/login" exact component={Login} />
         <Route path="/signup" exact component={Signup} />
         <Route path="/profile" component={Profile} />
+        <Route path="/movies" component={FetchData} />
       </Switch>
 
       <Footer />
-      <FetchData />
+      {/* <FetchData /> */}
     </CartProvider>
   );
 }
