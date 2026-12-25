@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 
 import {
   Container,
@@ -11,8 +11,11 @@ import {
 } from "react-bootstrap";
 
 import firebaseApiKey from "../firebase";
+import CartContext from "../context/CartContext";
 
 function Login() {
+  const cartCtx = useContext(CartContext);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -52,10 +55,10 @@ function Login() {
         throw new Error(data.error.message);
       }
 
-      localStorage.setItem("token", data.idToken);
+      // Store token in Context and Local Storage
+      cartCtx.setToken(data.idToken);
 
       console.log("Firebase Token:", data.idToken);
-      console.log("Stored Token:", localStorage.getItem("token"));
 
       setSuccess("Login successful!");
       setPassword("");

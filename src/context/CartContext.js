@@ -5,11 +5,28 @@ const CartContext = createContext({
   cartItems: [],
   totalItems: 0,
   addItem: function () {},
-  removeItem: function () {}
+  removeItem: function () {},
+  token: null,
+  setToken: function () {},
+  logout: function () {}
 });
 
 export function CartProvider(props) {
   const [cartItems, setCartItems] = useState([]);
+
+  const [token, setTokenState] = useState(function () {
+    return localStorage.getItem("token");
+  });
+
+  function setToken(newToken) {
+    localStorage.setItem("token", newToken);
+    setTokenState(newToken);
+  }
+
+  function logout() {
+    localStorage.removeItem("token");
+    setTokenState(null);
+  }
 
   function addItem(product) {
     const existingItem = cartItems.find(function (item) {
@@ -56,7 +73,10 @@ export function CartProvider(props) {
     cartItems: cartItems,
     totalItems: totalItems,
     addItem: addItem,
-    removeItem: removeItem
+    removeItem: removeItem,
+    token: token,
+    setToken: setToken,
+    logout: logout
   };
 
   return (
