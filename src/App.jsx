@@ -2,6 +2,7 @@
 import React from "react";
 import { Switch, Route } from "react-router-dom";
 
+import Login from "./components/Login";
 import Signup from "./components/Signup";
 import Header from "./components/Header";
 import Home from "./components/Home";
@@ -32,6 +33,7 @@ function App() {
         <Route path="/about" component={About} />
         <Route path="/contact-us" component={ContactUs} />
         <Route path="/cart" component={Cart} />
+        <Route path="/login" exact component={Login} />
         <Route path="/signup" exact component={Signup} />
       </Switch>
 

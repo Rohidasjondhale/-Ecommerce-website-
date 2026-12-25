@@ -7,17 +7,22 @@ import {
   Container
 } from "react-bootstrap";
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useHistory } from "react-router-dom";
 
 import CartContext from "../context/CartContext";
 
 function Header() {
   const cartCtx = useContext(CartContext);
+  const history = useHistory();
+
+  function handleLogout() {
+    localStorage.removeItem("token");
+    history.push("/login");
+  }
 
   return (
     <Navbar bg="dark" variant="dark" expand="lg">
       <Container>
-
         <Navbar.Brand as={NavLink} to="/">
           The Generics
         </Navbar.Brand>
@@ -25,7 +30,6 @@ function Header() {
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
 
         <Navbar.Collapse id="basic-navbar-nav">
-
           <Nav className="ms-auto align-items-center">
 
             <Nav.Link as={NavLink} to="/" exact>
@@ -48,14 +52,20 @@ function Header() {
               Signup
             </Nav.Link>
 
+            <Nav.Link as={NavLink} to="/login">
+              Login
+            </Nav.Link>
+
             <Nav.Link as={NavLink} to="/cart">
               🛒 Cart ({cartCtx.totalItems})
             </Nav.Link>
 
+            <Nav.Link onClick={handleLogout}>
+              Logout
+            </Nav.Link>
+
           </Nav>
-
         </Navbar.Collapse>
-
       </Container>
     </Navbar>
   );

@@ -1,7 +1,15 @@
 
 import React, { useState } from "react";
-import { Container, Card, Form, Button, Alert, Spinner } from "react-bootstrap";
-import supabase from "../supabase";
+import {
+  Container,
+  Card,
+  Form,
+  Button,
+  Alert,
+  Spinner
+} from "react-bootstrap";
+
+import firebaseApiKey from "../firebase";
 
 function Signup() {
   const [email, setEmail] = useState("");
@@ -18,20 +26,37 @@ function Signup() {
     setSuccess("");
 
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email: email,
-        password: password
-      });
-
-      if (error) {
-        throw error;
+      if (!firebaseApiKey) {
+        throw new Error("Firebase API key is missing. Check your .env file.");
       }
 
-      if (data.session) {
-        setSuccess("Account created successfully!");
-      } else {
-        setSuccess("Signup successful. Please check your email to confirm your account.");
+      const response = await fetch(
+        "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + firebaseApiKey,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            email: email,
+            password: password,
+            returnSecureToken: true
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error.message);
       }
+
+      setSuccess("Account created successfully!");
+
+      console.log("Signup successful:", data);
+
+      setEmail("");
+      setPassword("");
 
     } catch (err) {
       setError(err.message);
@@ -68,6 +93,7 @@ function Signup() {
               onChange={function(event) {
                 setPassword(event.target.value);
               }}
+              minLength={6}
               required
             />
           </Form.Group>
@@ -82,9 +108,7 @@ function Signup() {
                 <Spinner size="sm" animation="border" className="me-2" />
                 Signing Up...
               </>
-            ) : (
-              "Sign Up"
-            )}
+            ) : "Sign Up"}
           </Button>
 
           {error && (
