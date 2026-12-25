@@ -1,0 +1,107 @@
+
+import React, { useState } from "react";
+import { Container, Card, Form, Button, Alert, Spinner } from "react-bootstrap";
+import supabase from "../supabase";
+
+function Signup() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    setIsLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email,
+        password: password
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      if (data.session) {
+        setSuccess("Account created successfully!");
+      } else {
+        setSuccess("Signup successful. Please check your email to confirm your account.");
+      }
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return (
+    <Container className="my-5">
+      <Card className="p-4 mx-auto" style={{ maxWidth: "450px" }}>
+        <h2 className="text-center mb-4">Sign Up</h2>
+
+        <Form onSubmit={handleSubmit}>
+          <Form.Group className="mb-3">
+            <Form.Label>Email Address</Form.Label>
+            <Form.Control
+              type="email"
+              placeholder="Enter email"
+              value={email}
+              onChange={function(event) {
+                setEmail(event.target.value);
+              }}
+              required
+            />
+          </Form.Group>
+
+          <Form.Group className="mb-3">
+            <Form.Label>Password</Form.Label>
+            <Form.Control
+              type="password"
+              placeholder="Enter password"
+              value={password}
+              onChange={function(event) {
+                setPassword(event.target.value);
+              }}
+              required
+            />
+          </Form.Group>
+
+          <Button
+            type="submit"
+            className="w-100"
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <>
+                <Spinner size="sm" animation="border" className="me-2" />
+                Signing Up...
+              </>
+            ) : (
+              "Sign Up"
+            )}
+          </Button>
+
+          {error && (
+            <Alert variant="danger" className="mt-3">
+              {error}
+            </Alert>
+          )}
+
+          {success && (
+            <Alert variant="success" className="mt-3">
+              {success}
+            </Alert>
+          )}
+        </Form>
+      </Card>
+    </Container>
+  );
+}
+
+export default Signup;
