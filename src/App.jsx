@@ -9,6 +9,7 @@ import {
 
 import Profile from "./components/Profile";
 import Login from "./components/Login";
+import Signup from "./components/Signup";
 import Header from "./components/Header";
 import Home from "./components/Home";
 import ProductList from "./components/ProductList";
@@ -77,6 +78,7 @@ function AppContent() {
         <Route path="/about" component={About} />
         <Route path="/contact-us" component={ContactUs} />
         <Route path="/login" exact component={Login} />
+        <Route path="/signup" exact component={Signup} />
 
         <PrivateRoute
           path="/cart"

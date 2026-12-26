@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   padding: 50px 15px;
-  background: #f4f6f9;
+  background: #f3f6fb;
 }
 
 .auth-card {
@@ -16,8 +16,23 @@
   margin: auto;
   padding: 35px;
   border: none;
-  border-radius: 15px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.09);
+}
+
+.auth-icon {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8f1ff;
+  border-radius: 50%;
+  color: #007bff;
+  font-size: 30px;
+  font-weight: bold;
 }
 
 .auth-heading {
@@ -42,8 +57,9 @@
 }
 
 .auth-card .form-control {
-  padding: 12px;
+  padding: 13px;
   border-radius: 8px;
+  border: 1px solid #dce1e8;
 }
 
 .auth-card .form-control:focus {
@@ -52,11 +68,12 @@
 }
 
 .auth-button {
-  padding: 12px;
+  padding: 13px;
   font-weight: 600;
   border-radius: 8px;
   background: #007bff;
   border-color: #007bff;
+  transition: 0.3s;
 }
 
 .auth-button:hover {
@@ -77,13 +94,13 @@
   display: block;
   width: 100%;
   text-align: center;
-  padding: 11px;
+  padding: 12px;
   border: 1px solid #007bff;
   border-radius: 8px;
   color: #007bff;
   text-decoration: none;
   font-weight: 600;
-  transition: 0.2s;
+  transition: 0.3s;
 }
 
 .create-user-button:hover {
@@ -97,4 +114,47 @@
   font-size: 12px;
   margin-top: 25px;
   margin-bottom: 0;
+}
+
+/* Home Page */
+
+.home-header {
+  background-color: #777;
+  color: white;
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.home-header h1 {
+  font-size: 60px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.album-button {
+  display: block;
+  margin: 0 auto;
+  background-color: #20a4d8;
+  border: 2px solid #20a4d8;
+  color: white;
+  font-weight: bold;
+}
+
+.album-button:hover {
+  background-color: #087eae;
+  border-color: #087eae;
+  color: white;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 576px) {
+  .auth-card {
+    padding: 25px 20px;
+  }
+
+  .auth-heading h2 {
+    font-size: 25px;
+  }
 }

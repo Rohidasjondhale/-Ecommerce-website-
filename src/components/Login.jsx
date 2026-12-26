@@ -10,7 +10,7 @@ import {
   Spinner
 } from "react-bootstrap";
 
-import { useHistory } from "react-router-dom";
+import { useHistory, Link } from "react-router-dom";
 
 import firebaseApiKey from "../firebase";
 import CartContext from "../context/CartContext";
@@ -38,7 +38,8 @@ function Login() {
       }
 
       const response = await fetch(
-        "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + firebaseApiKey,
+        "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" +
+          firebaseApiKey,
         {
           method: "POST",
           headers: {
@@ -58,13 +59,11 @@ function Login() {
         throw new Error(data.error.message);
       }
 
-      // Save token in Context and Local Storage
-      cartCtx.setToken(data.idToken);
+      cartCtx.setToken(data.idToken, data.email);
 
       setSuccess("Login successful!");
       setPassword("");
 
-      // Redirect to main dashboard
       history.push("/store");
 
     } catch (error) {
@@ -78,17 +77,24 @@ function Login() {
     <div className="auth-page">
       <Container>
         <Card className="auth-card">
+
+          <div className="auth-icon">
+            <span>G</span>
+          </div>
+
           <div className="auth-heading">
             <h2>Welcome Back!</h2>
             <p>Login to continue shopping with The Generics.</p>
           </div>
 
           <Form onSubmit={handleSubmit}>
-            <Form.Group className="mb-3">
+
+            <Form.Group className="mb-4">
               <Form.Label>Email Address</Form.Label>
+
               <Form.Control
                 type="email"
-                placeholder="Enter your email"
+                placeholder="Enter your email address"
                 value={email}
                 onChange={function(event) {
                   setEmail(event.target.value);
@@ -99,6 +105,7 @@ function Login() {
 
             <Form.Group className="mb-4">
               <Form.Label>Password</Form.Label>
+
               <Form.Control
                 type="password"
                 placeholder="Enter your password"
@@ -134,19 +141,21 @@ function Login() {
                 {success}
               </Alert>
             )}
+
           </Form>
 
-          {/* <div className="auth-divider">
+          <div className="auth-divider">
             <span>Don't have an account?</span>
           </div>
 
           <Link to="/signup" className="create-user-button">
             Create New User
-          </Link> */}
+          </Link>
 
           <p className="auth-bottom-text">
             By continuing, you agree to our Terms and Privacy Policy.
           </p>
+
         </Card>
       </Container>
     </div>

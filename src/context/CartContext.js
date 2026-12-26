@@ -7,35 +7,36 @@ const CartContext = createContext({
   totalItems: 0,
   addItem: function () {},
   removeItem: function () {},
+  loadCart: function () {},
   token: null,
+  email: null,
   setToken: function () {},
   logout: function () {},
   isCheckingAuth: true
 });
 
+const API_URL = "https://6b2fbc15042ffe1cab2fe7b1.mockapi.io/cart";
+
 export function CartProvider(props) {
   const [cartItems, setCartItems] = useState([]);
   const [token, setTokenState] = useState(null);
+  const [email, setEmail] = useState(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
-  // Check the saved token when the application starts
+  // Validate Firebase token when application starts
   useEffect(function () {
     async function checkToken() {
       const savedToken = localStorage.getItem("token");
       const expiryTime = localStorage.getItem("tokenExpiry");
 
-      // No token or no expiry time
       if (!savedToken || !expiryTime) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("tokenExpiry");
+        logout();
         setIsCheckingAuth(false);
         return;
       }
 
-      // Check whether 5 minutes have passed
       if (Date.now() >= Number(expiryTime)) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("tokenExpiry");
+        logout();
         setIsCheckingAuth(false);
         return;
       }
@@ -58,15 +59,17 @@ export function CartProvider(props) {
         const data = await response.json();
 
         if (response.ok && data.users && data.users.length > 0) {
+          const userEmail = data.users[0].email;
+
           setTokenState(savedToken);
+          setEmail(userEmail);
+          localStorage.setItem("email", userEmail);
         } else {
-          localStorage.removeItem("token");
-          localStorage.removeItem("tokenExpiry");
-          setTokenState(null);
+          logout();
         }
       } catch (error) {
         console.log("Token validation failed:", error.message);
-        setTokenState(null);
+        logout();
       } finally {
         setIsCheckingAuth(false);
       }
@@ -75,34 +78,35 @@ export function CartProvider(props) {
     checkToken();
   }, []);
 
-  // Save token and set its expiry time
-  function setToken(newToken) {
+  // Save token and email after login
+  function setToken(newToken, userEmail) {
     if (newToken) {
       localStorage.setItem("token", newToken);
+      localStorage.setItem("email", userEmail);
 
-      // Do not reset the timer when the token is updated
-      // during a password change.
-      let expiryTime = localStorage.getItem("tokenExpiry");
+      const expiryTime = Date.now() + 5 * 60 * 1000;
 
-      if (!expiryTime || Date.now() >= Number(expiryTime)) {
-        expiryTime = Date.now() + 5 * 60 * 1000;
-        localStorage.setItem("tokenExpiry", expiryTime);
-      }
+      localStorage.setItem("tokenExpiry", expiryTime);
 
       setTokenState(newToken);
+      setEmail(userEmail);
     } else {
       logout();
     }
   }
 
-  // Logout and clear saved data
+  // Logout user
   function logout() {
     localStorage.removeItem("token");
     localStorage.removeItem("tokenExpiry");
+    localStorage.removeItem("email");
+
     setTokenState(null);
+    setEmail(null);
+    setCartItems([]);
   }
 
-  // Automatically logout after 5 minutes
+  // Automatic logout after five minutes
   useEffect(function () {
     const interval = setInterval(function () {
       const expiryTime = localStorage.getItem("tokenExpiry");
@@ -117,45 +121,133 @@ export function CartProvider(props) {
     };
   }, []);
 
-  function addItem(product) {
-    const existingItem = cartItems.find(function (item) {
-      return item.title === product.title;
-    });
+  // Load only the logged-in user's cart
+  async function loadCart() {
+    if (!email) {
+      setCartItems([]);
+      return;
+    }
 
-    if (existingItem) {
-      const updatedCart = cartItems.map(function (item) {
-        if (item.title === product.title) {
-          return {
-            ...item,
-            quantity: item.quantity + 1
-          };
-        }
+    try {
+      const response = await fetch(API_URL);
 
-        return item;
+      if (!response.ok) {
+        throw new Error("Unable to load cart");
+      }
+
+      const data = await response.json();
+
+      const userItems = data.filter(function (item) {
+        return item.userEmail === email;
       });
 
-      setCartItems(updatedCart);
-    } else {
-      setCartItems([
-        ...cartItems,
-        {
-          ...product,
-          quantity: 1
-        }
-      ]);
+      setCartItems(userItems);
+    } catch (error) {
+      console.log("Load cart error:", error.message);
+      throw error;
     }
   }
 
-  function removeItem(title) {
-    const updatedCart = cartItems.filter(function (item) {
-      return item.title !== title;
-    });
+  // Add product to MockAPI cart
+  async function addItem(product) {
+    if (!email) {
+      alert("Please login first!");
+      return;
+    }
 
-    setCartItems(updatedCart);
+    try {
+      // Get all cart items
+      const response = await fetch(API_URL);
+
+      if (!response.ok) {
+        throw new Error("Unable to check existing cart");
+      }
+
+      const allItems = await response.json();
+
+      // Get only the logged-in user's cart items
+      const existingItems = allItems.filter(function (item) {
+        return item.userEmail === email;
+      });
+
+      const existingItem = existingItems.find(function (item) {
+        return item.productId === String(product.id);
+      });
+
+      if (existingItem) {
+        // Increase quantity if product already exists
+        const updateResponse = await fetch(
+          API_URL + "/" + existingItem.id,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              userEmail: email,
+              productId: String(product.id),
+              title: product.title,
+              price: product.price,
+              imageUrl: product.imageUrl,
+              quantity: Number(existingItem.quantity) + 1
+            })
+          }
+        );
+
+        if (!updateResponse.ok) {
+          throw new Error("Unable to update cart item");
+        }
+      } else {
+        // Create a new cart record
+        const addResponse = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            userEmail: email,
+            productId: String(product.id),
+            title: product.title,
+            price: product.price,
+            imageUrl: product.imageUrl,
+            quantity: 1
+          })
+        });
+
+        if (!addResponse.ok) {
+          throw new Error("Unable to add product");
+        }
+      }
+
+      await loadCart();
+
+      alert("Product added to cart!");
+    } catch (error) {
+      console.log("Add to cart error:", error.message);
+      alert("Unable to add product. Please try again.");
+    }
+  }
+
+  // Remove product from MockAPI
+  async function removeItem(itemId) {
+    try {
+      const response = await fetch(API_URL + "/" + itemId, {
+        method: "DELETE"
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to remove product");
+      }
+
+      await loadCart();
+    } catch (error) {
+      console.log("Remove cart error:", error.message);
+      alert("Unable to remove product.");
+    }
   }
 
   const totalItems = cartItems.reduce(function (total, item) {
-    return total + item.quantity;
+    return total + Number(item.quantity);
   }, 0);
 
   const contextValue = {
@@ -163,7 +255,9 @@ export function CartProvider(props) {
     totalItems: totalItems,
     addItem: addItem,
     removeItem: removeItem,
+    loadCart: loadCart,
     token: token,
+    email: email,
     setToken: setToken,
     logout: logout,
     isCheckingAuth: isCheckingAuth
