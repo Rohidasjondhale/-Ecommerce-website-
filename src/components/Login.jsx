@@ -10,7 +10,7 @@ import {
   Spinner
 } from "react-bootstrap";
 
-import { Link, useHistory } from "react-router-dom";
+import { useHistory } from "react-router-dom";
 
 import firebaseApiKey from "../firebase";
 import CartContext from "../context/CartContext";
@@ -65,7 +65,7 @@ function Login() {
       setPassword("");
 
       // Redirect to main dashboard
-      history.push("/");
+      history.push("/store");
 
     } catch (error) {
       setError("Authentication failed: " + error.message);
@@ -136,13 +136,13 @@ function Login() {
             )}
           </Form>
 
-          <div className="auth-divider">
+          {/* <div className="auth-divider">
             <span>Don't have an account?</span>
           </div>
 
           <Link to="/signup" className="create-user-button">
             Create New User
-          </Link>
+          </Link> */}
 
           <p className="auth-bottom-text">
             By continuing, you agree to our Terms and Privacy Policy.

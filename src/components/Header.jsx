@@ -32,6 +32,18 @@ function Header() {
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto align-items-center">
 
+            <Nav.Link as={NavLink} to="/" exact>
+              Home
+            </Nav.Link>
+
+            <Nav.Link as={NavLink} to="/store">
+              Store
+            </Nav.Link>
+
+            <Nav.Link as={NavLink} to="/about">
+              About
+            </Nav.Link>
+
             {!cartCtx.token && (
               <Nav.Link as={NavLink} to="/login">
                 Login
@@ -40,18 +52,6 @@ function Header() {
 
             {cartCtx.token && (
               <>
-                <Nav.Link as={NavLink} to="/" exact>
-                  Home
-                </Nav.Link>
-
-                <Nav.Link as={NavLink} to="/store">
-                  Store
-                </Nav.Link>
-
-                <Nav.Link as={NavLink} to="/about">
-                  About
-                </Nav.Link>
-
                 <Nav.Link as={NavLink} to="/contact-us">
                   Contact Us
                 </Nav.Link>
