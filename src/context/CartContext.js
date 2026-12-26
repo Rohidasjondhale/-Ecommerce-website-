@@ -1,6 +1,5 @@
 
 import React, { createContext, useState, useEffect } from "react";
-
 import firebaseApiKey from "../firebase";
 
 const CartContext = createContext({
@@ -16,23 +15,35 @@ const CartContext = createContext({
 
 export function CartProvider(props) {
   const [cartItems, setCartItems] = useState([]);
-
   const [token, setTokenState] = useState(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
-  // Validate saved token when the application starts
+  // Check the saved token when the application starts
   useEffect(function () {
     async function checkToken() {
       const savedToken = localStorage.getItem("token");
+      const expiryTime = localStorage.getItem("tokenExpiry");
 
-      if (!savedToken) {
+      // No token or no expiry time
+      if (!savedToken || !expiryTime) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("tokenExpiry");
+        setIsCheckingAuth(false);
+        return;
+      }
+
+      // Check whether 5 minutes have passed
+      if (Date.now() >= Number(expiryTime)) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("tokenExpiry");
         setIsCheckingAuth(false);
         return;
       }
 
       try {
         const response = await fetch(
-          "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + firebaseApiKey,
+          "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" +
+            firebaseApiKey,
           {
             method: "POST",
             headers: {
@@ -47,21 +58,14 @@ export function CartProvider(props) {
         const data = await response.json();
 
         if (response.ok && data.users && data.users.length > 0) {
-          // Token is valid
           setTokenState(savedToken);
-          console.log("Token is valid");
         } else {
-          // Token is invalid or expired
           localStorage.removeItem("token");
+          localStorage.removeItem("tokenExpiry");
           setTokenState(null);
-          console.log("Token is invalid. Please login again.");
         }
-
       } catch (error) {
         console.log("Token validation failed:", error.message);
-
-        // Do not trust an unvalidated token.
-        // Keep the saved token so validation can be retried later.
         setTokenState(null);
       } finally {
         setIsCheckingAuth(false);
@@ -71,21 +75,47 @@ export function CartProvider(props) {
     checkToken();
   }, []);
 
-  // Save token in Context and Local Storage
+  // Save token and set its expiry time
   function setToken(newToken) {
     if (newToken) {
       localStorage.setItem("token", newToken);
+
+      // Do not reset the timer when the token is updated
+      // during a password change.
+      let expiryTime = localStorage.getItem("tokenExpiry");
+
+      if (!expiryTime || Date.now() >= Number(expiryTime)) {
+        expiryTime = Date.now() + 5 * 60 * 1000;
+        localStorage.setItem("tokenExpiry", expiryTime);
+      }
+
+      setTokenState(newToken);
     } else {
-      localStorage.removeItem("token");
+      logout();
     }
-
-    setTokenState(newToken);
   }
 
-  // Logout
+  // Logout and clear saved data
   function logout() {
-    setToken(null);
+    localStorage.removeItem("token");
+    localStorage.removeItem("tokenExpiry");
+    setTokenState(null);
   }
+
+  // Automatically logout after 5 minutes
+  useEffect(function () {
+    const interval = setInterval(function () {
+      const expiryTime = localStorage.getItem("tokenExpiry");
+
+      if (expiryTime && Date.now() >= Number(expiryTime)) {
+        logout();
+      }
+    }, 1000);
+
+    return function () {
+      clearInterval(interval);
+    };
+  }, []);
 
   function addItem(product) {
     const existingItem = cartItems.find(function (item) {
