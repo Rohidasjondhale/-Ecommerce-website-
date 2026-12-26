@@ -78,9 +78,17 @@ function Profile() {
     }
   }
 
-  if (!cartCtx.token) {
-    return <Redirect to="/login" />;
-  }
+  if (cartCtx.isCheckingAuth) {
+  return (
+    <Container className="my-5 text-center">
+      <h4>Checking authentication...</h4>
+    </Container>
+  );
+}
+
+if (!cartCtx.token) {
+  return <Redirect to="/login" />;
+}
 
   return (
     <Container className="my-5">

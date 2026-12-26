@@ -1,5 +1,7 @@
 
-import React, { createContext, useState } from "react";
+import React, { createContext, useState, useEffect } from "react";
+
+import firebaseApiKey from "../firebase";
 
 const CartContext = createContext({
   cartItems: [],
@@ -8,18 +10,68 @@ const CartContext = createContext({
   removeItem: function () {},
   token: null,
   setToken: function () {},
-  logout: function () {}
+  logout: function () {},
+  isCheckingAuth: true
 });
 
 export function CartProvider(props) {
   const [cartItems, setCartItems] = useState([]);
 
-  // Load token from Local Storage when the app starts
-  const [token, setTokenState] = useState(function () {
-    return localStorage.getItem("token");
-  });
+  const [token, setTokenState] = useState(null);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
-  // Save or remove token
+  // Validate saved token when the application starts
+  useEffect(function () {
+    async function checkToken() {
+      const savedToken = localStorage.getItem("token");
+
+      if (!savedToken) {
+        setIsCheckingAuth(false);
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + firebaseApiKey,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              idToken: savedToken
+            })
+          }
+        );
+
+        const data = await response.json();
+
+        if (response.ok && data.users && data.users.length > 0) {
+          // Token is valid
+          setTokenState(savedToken);
+          console.log("Token is valid");
+        } else {
+          // Token is invalid or expired
+          localStorage.removeItem("token");
+          setTokenState(null);
+          console.log("Token is invalid. Please login again.");
+        }
+
+      } catch (error) {
+        console.log("Token validation failed:", error.message);
+
+        // Do not trust an unvalidated token.
+        // Keep the saved token so validation can be retried later.
+        setTokenState(null);
+      } finally {
+        setIsCheckingAuth(false);
+      }
+    }
+
+    checkToken();
+  }, []);
+
+  // Save token in Context and Local Storage
   function setToken(newToken) {
     if (newToken) {
       localStorage.setItem("token", newToken);
@@ -30,7 +82,7 @@ export function CartProvider(props) {
     setTokenState(newToken);
   }
 
-  // Logout function
+  // Logout
   function logout() {
     setToken(null);
   }
@@ -83,7 +135,8 @@ export function CartProvider(props) {
     removeItem: removeItem,
     token: token,
     setToken: setToken,
-    logout: logout
+    logout: logout,
+    isCheckingAuth: isCheckingAuth
   };
 
   return (
